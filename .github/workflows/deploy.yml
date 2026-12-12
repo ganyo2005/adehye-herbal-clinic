@@ -1,7 +1,7 @@
-# Uploads the site to cPanel over FTP on every push to master.
+# Uploads the site to cPanel over FTPS on every push to master.
 # Needs three repository secrets (GitHub > Settings > Secrets and variables > Actions):
-#   FTP_SERVER    e.g. ftp.snnapchat.org
-#   FTP_USERNAME  the FTP account, e.g. deploy@snnapchat.org
+#   FTP_SERVER    ftp.snnapchat.org
+#   FTP_USERNAME  deploy@snnapchat.org
 #   FTP_PASSWORD  that account's password
 # The FTP account's directory must be the Python app's root folder.
 name: Deploy to cPanel
@@ -19,31 +19,35 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      # A changed tmp/restart.txt tells cPanel's Python app (Passenger) to restart
-      # and load the new code.
-      - name: Mark app for restart
-        run: mkdir -p tmp && date -u > tmp/restart.txt
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
-      - name: Upload over FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          server-dir: ./
-          # Never upload or delete these on the server: they hold live data and settings.
-          exclude: |
-            **/.git*
-            **/.git*/**
-            .github/**
-            .env
-            db.sqlite3
-            media/**
-            staticfiles/**
-            **/__pycache__/**
-            venv/**
-            .venv/**
-            stderr.log
+      # Upload changed files. Live data and settings on the server (.env,
+      # db.sqlite3, media/) are never uploaded or deleted. Afterwards, a new
+      # tmp/restart.txt tells cPanel's Python app to restart with the new code.
+      - name: Upload over FTPS
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          date -u > restart.txt
+          lftp -c "
+            set ftp:ssl-force true
+            set ftp:ssl-protect-data true
+            set ssl:verify-certificate true
+            set net:timeout 30
+            set net:max-retries 5
+            set net:reconnect-interval-base 5
+            open --env-password -u \"$FTP_USERNAME\" \"$FTP_SERVER\"
+            mirror --reverse --verbose --no-perms --parallel=2 \
+              -x '^\.git' -x '^\.github/' -x '^\.env$' -x '^db\.sqlite3' \
+              -x '^media/' -x '^staticfiles/' -x '__pycache__/' \
+              -x '^venv/' -x '^\.venv/' -x '^tmp/' -x '^stderr\.log$' \
+              -x '^restart\.txt$' \
+              . .
+            mkdir -pf tmp
+            put restart.txt -o tmp/restart.txt
+          "
