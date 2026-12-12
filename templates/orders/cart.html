@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load currency %}
+{% block title %}Your Cart – {{ site.clinic_name }}{% endblock %}
+{% block body_class %}{% if not cart.is_empty %}has-checkout-bar{% endif %}{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+  <div class="container">
+    <h1 class="mb-4" style="font-size:clamp(2rem,6vw,2.8rem)">Your shopping cart</h1>
+
+    {% if cart.is_empty %}
+      <div class="empty-state panel">
+        <div class="ico"><i class="bi bi-bag"></i></div>
+        <h2 class="h3">Your cart is empty</h2>
+        <p class="text-muted-brand">Browse our herbal products and add your favourites.</p>
+        <a href="{% url 'products:list' %}" class="btn btn-brand btn-lg">Shop products</a>
+      </div>
+    {% else %}
+      {% for p in problems %}<div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-1"></i>{{ p }}</div>{% endfor %}
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="panel">
+            {% for item in cart %}
+            <div class="cart-item">
+              <a href="{{ item.product.get_absolute_url }}"><img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" loading="lazy"></a>
+              <div>
+                <div class="d-flex justify-content-between gap-2">
+                  <div>
+                    <a href="{{ item.product.get_absolute_url }}" class="name">{{ item.product.name }}</a>
+                    <div class="small text-muted-brand">{{ item.unit_price|ghs }} each
+                      {% if item.product.is_low_stock %} · <span class="text-gold fw-semibold">Only {{ item.product.stock }} left</span>{% endif %}</div>
+                  </div>
+                  <strong class="text-forest text-nowrap">{{ item.subtotal|ghs }}</strong>
+                </div>
+                <div class="controls">
+                  <form method="post" action="{% url 'orders:cart_update' item.product.pk %}">
+                    {% csrf_token %}
+                    <div class="qty" data-qty data-autosubmit>
+                      <button type="button" data-dec aria-label="Decrease quantity of {{ item.product.name }}"><i class="bi bi-dash"></i></button>
+                      <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock|default:1 }}" inputmode="numeric" aria-label="Quantity of {{ item.product.name }}">
+                      <button type="button" data-inc aria-label="Increase quantity of {{ item.product.name }}"><i class="bi bi-plus"></i></button>
+                    </div>
+                    <noscript><button class="btn btn-sm btn-outline-brand mt-2" type="submit">Update</button></noscript>
+                  </form>
+                  <form method="post" action="{% url 'orders:cart_remove' item.product.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-link text-danger text-decoration-none"><i class="bi bi-trash3"></i> Remove</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          <a href="{% url 'products:list' %}" class="btn btn-link px-0 mt-2"><i class="bi bi-arrow-left"></i> Continue shopping</a>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="panel sticky-summary">
+            <h2 class="h4">Order summary</h2>
+            <div class="summary-row"><span>Subtotal ({{ cart|length }} item{{ cart|length|pluralize }})</span><strong>{{ cart.subtotal|ghs }}</strong></div>
+            <div class="summary-row"><span>Delivery</span><span>{% if delivery_fee %}{{ delivery_fee|ghs }}{% else %}Free{% endif %}</span></div>
+            <div class="summary-row summary-total"><span>Estimated total</span><span>{{ estimated_total|ghs }}</span></div>
+            <p class="small text-muted-brand mt-2 mb-3">No delivery fee for clinic pick-up. Final total confirmed at checkout.</p>
+            <a href="{% url 'orders:checkout' %}" class="btn btn-brand btn-lg w-100 d-none d-lg-flex {% if problems %}disabled{% endif %}">Proceed to checkout <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% if not cart.is_empty %}
+<div class="mobile-checkout-bar">
+  <div class="container d-flex align-items-center justify-content-between gap-3">
+    <div><small class="text-muted-brand d-block">Subtotal</small><strong class="fs-5 text-forest">{{ cart.subtotal|ghs }}</strong></div>
+    <a href="{% url 'orders:checkout' %}" class="btn btn-brand flex-grow-1 {% if problems %}disabled{% endif %}">Checkout <i class="bi bi-arrow-right"></i></a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

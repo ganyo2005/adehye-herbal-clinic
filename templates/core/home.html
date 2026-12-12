@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% load static currency %}
+{% block title %}{{ site.clinic_name }} – Herbal Care &amp; Consultations{% endblock %}
+
+{% block content %}
+<!-- ============ HERO ============ -->
+<section class="hero {% if site.hero_image %}has-photo{% endif %}" {% if site.hero_image %}style="background-image:url('{{ site.hero_image.url }}')"{% endif %}>
+  {% if not site.hero_image %}<img src="{% static 'img/hero-botanical.svg' %}" alt="" class="hero-art" aria-hidden="true">{% endif %}
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="eyebrow">Herbal healthcare · Ghana</span>
+        <h1>Nature's remedies, <em>professionally</em> guided.</h1>
+        <p class="lead">{{ site.clinic_description }}</p>
+        <div class="hero-actions">
+          <a href="{% url 'products:list' %}" class="btn btn-gold btn-lg"><i class="bi bi-bag"></i> Shop Products</a>
+          <a href="{% url 'appointments:book' %}" class="btn btn-outline-light-brand btn-lg"><i class="bi bi-calendar2-check"></i> Book an Appointment</a>
+        </div>
+        <div class="hero-trust">
+          <span><i class="bi bi-flower1"></i>Carefully prepared herbal products</span>
+          <span><i class="bi bi-person-badge"></i>Consultations with our doctor</span>
+          <span><i class="bi bi-truck"></i>Delivery or clinic pick-up</span>
+        </div>
+      </div>
+      {% if featured_products %}
+      <div class="col-lg-5 d-none d-lg-block">
+        {% with hero_product=featured_products.0 %}
+        <a href="{{ hero_product.get_absolute_url }}" class="hero-card d-block text-white">
+          <img src="{{ hero_product.image.url }}" alt="{{ hero_product.name }}" width="520" height="520">
+          <div class="d-flex justify-content-between align-items-center mt-3 px-1">
+            <div><small class="text-uppercase" style="letter-spacing:.12em;color:var(--gold)">Featured</small>
+              <div class="display-font fs-4 text-white">{{ hero_product.name }}</div></div>
+            <strong class="fs-5">{{ hero_product.price|ghs }}</strong>
+          </div>
+        </a>
+        {% endwith %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURED PRODUCTS ============ -->
+<section class="section">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4 reveal">
+      <div>
+        <span class="eyebrow">Featured products</span>
+        <h2 class="mb-0">Loved by our customers</h2>
+      </div>
+      <a href="{% url 'products:list' %}" class="btn btn-outline-brand align-self-start align-self-md-auto">View all products <i class="bi bi-arrow-right"></i></a>
+    </div>
+    {% if featured_products %}
+    <div class="row product-grid row-cols-2 row-cols-md-3 row-cols-xl-4">
+      {% for product in featured_products %}
+      <div class="col reveal">{% include "partials/product_card.html" %}</div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state panel">
+      <div class="ico"><i class="bi bi-flower2"></i></div>
+      <h3>New products are on the way</h3>
+      <p class="text-muted-brand mb-0">Our herbal products will appear here as soon as they are added.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="section bg-sage-wash">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6 reveal">
+        <div class="about-media">
+          {% if site.hero_image %}<img src="{{ site.hero_image.url }}" alt="Inside {{ site.clinic_name }}" loading="lazy">
+          {% else %}<img src="{% static 'img/hero-botanical.svg' %}" alt="" style="padding:2rem;object-fit:contain">{% endif %}
+          <div class="about-badge">
+            <strong class="display-font fs-5 d-block text-forest">Care that listens</strong>
+            <small class="text-muted-brand">Every consultation starts with understanding you.</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 reveal">
+        <span class="eyebrow">About {{ site.clinic_name }}</span>
+        <h2>Traditional herbal knowledge, delivered with professional care</h2>
+        <p class="text-muted-brand">{{ site.about_text|default:site.clinic_description|truncatewords:60 }}</p>
+        <ul class="check-list">
+          <li><i class="bi bi-check-circle-fill"></i><span>Herbal creams and wellness products prepared with care</span></li>
+          <li><i class="bi bi-check-circle-fill"></i><span>Personal consultations with our clinic doctor</span></li>
+          <li><i class="bi bi-check-circle-fill"></i><span>Honest advice – we encourage you to involve your healthcare provider</span></li>
+        </ul>
+        <a href="{% url 'core:about' %}" class="btn btn-brand">Learn more about us</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHY CHOOSE US ============ -->
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Why choose us?</span>
+      <h2>Wellness you can trust</h2>
+      <p>We combine natural ingredients with a professional, personal approach.</p>
+    </div>
+    <div class="row g-3 g-md-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
+      <div class="col reveal"><div class="feature-card"><div class="feature-icon"><i class="bi bi-flower1"></i></div><h3>Natural ingredients</h3><p>Products made from carefully selected herbs and botanicals.</p></div></div>
+      <div class="col reveal"><div class="feature-card"><div class="feature-icon"><i class="bi bi-person-heart"></i></div><h3>Doctor consultations</h3><p>Book a one-to-one consultation and get guidance suited to you.</p></div></div>
+      <div class="col reveal"><div class="feature-card"><div class="feature-icon"><i class="bi bi-shield-check"></i></div><h3>Honest information</h3><p>Clear product descriptions with no exaggerated claims.</p></div></div>
+      <div class="col reveal"><div class="feature-card"><div class="feature-icon"><i class="bi bi-truck"></i></div><h3>Easy ordering</h3><p>Order online and pay on delivery, at the clinic or via WhatsApp.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OUR HERBAL PRODUCTS (CATEGORIES) ============ -->
+{% if categories %}
+<section class="section-sm pb-5">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Our herbal products</span>
+      <h2>Shop by category</h2>
+    </div>
+    <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-lg-3">
+      {% for category in categories %}
+      <div class="col reveal">
+        <a href="{{ category.get_absolute_url }}" class="category-tile">
+          <span class="ico"><i class="bi bi-flower2"></i></span>
+          <span><strong>{{ category.name }}</strong><small class="text-muted-brand">{{ category.description|default:"Browse products"|truncatewords:8 }}</small></span>
+          <i class="bi bi-chevron-right ms-auto"></i>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ============ BOOK A CONSULTATION ============ -->
+<section class="section pt-4">
+  <div class="container">
+    <div class="cta-band reveal">
+      <div class="row align-items-center g-4 position-relative" style="z-index:1">
+        <div class="col-lg-8">
+          <span class="eyebrow">Book a consultation</span>
+          <h2>Speak with our doctor about your health and wellness</h2>
+          <p class="mb-0">Choose a convenient date and time online. We'll confirm your appointment and you can check its status any time with your reference number.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+          <a href="{% url 'appointments:book' %}" class="btn btn-gold btn-lg w-100 w-lg-auto"><i class="bi bi-calendar2-plus"></i> Book an Appointment</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+{% if testimonials %}
+<section class="section bg-sage-wash">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Customer testimonials</span>
+      <h2>What our customers say</h2>
+    </div>
+    <div class="row g-3 g-md-4 row-cols-1 row-cols-md-2 row-cols-lg-3">
+      {% for t in testimonials %}
+      <div class="col reveal">
+        <figure class="testimonial m-0">
+          <div class="stars" aria-label="{{ t.rating }} out of 5 stars">{% for i in "12345" %}{% if forloop.counter <= t.rating %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}{% endfor %}</div>
+          <blockquote>“{{ t.message }}”</blockquote>
+          <figcaption class="who">{{ t.customer_name }}{% if t.location %}<span>{{ t.location }}</span>{% endif %}</figcaption>
+        </figure>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ============ CONTACT ============ -->
+<section class="section">
+  <div class="container">
+    <div class="row g-4 align-items-stretch">
+      <div class="col-lg-5 reveal">
+        <span class="eyebrow">Contact information</span>
+        <h2>Visit or reach us</h2>
+        <div class="panel mt-3">
+          <div class="contact-item"><span class="ico"><i class="bi bi-geo-alt"></i></span><div><small>Location</small><span>{{ site.physical_location|default:"Address will be added soon" }}</span></div></div>
+          <div class="contact-item"><span class="ico"><i class="bi bi-telephone"></i></span><div><small>Phone</small>{% if site.phone_number %}<a href="tel:{{ site.phone_number|cut:' ' }}">{{ site.phone_number }}</a>{% else %}<span>Phone number coming soon</span>{% endif %}</div></div>
+          <div class="contact-item"><span class="ico"><i class="bi bi-clock"></i></span><div><small>Opening hours</small>{% for line in site.opening_hours_lines %}<span class="d-block">{{ line }}</span>{% empty %}<span>Opening hours coming soon</span>{% endfor %}</div></div>
+        </div>
+      </div>
+      <div class="col-lg-7 reveal">
+        <div class="panel h-100 d-flex flex-column justify-content-center text-center">
+          <div class="feature-icon mx-auto"><i class="bi bi-chat-heart"></i></div>
+          <h3>Have a question about a product?</h3>
+          <p class="text-muted-brand">Send us a message or chat with us directly on WhatsApp.</p>
+          <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
+            <a href="{% url 'core:contact' %}" class="btn btn-brand"><i class="bi bi-envelope"></i> Send a message</a>
+            {% if site.whatsapp_digits %}<a href="https://wa.me/{{ site.whatsapp_digits }}" target="_blank" rel="noopener" class="btn btn-whatsapp"><i class="bi bi-whatsapp"></i> Chat on WhatsApp</a>{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% now "Y" as year %}
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-12 col-lg-4">
+        {% include "partials/brand.html" %}
+        <p class="mt-3 mb-3">{{ site.tagline }}</p>
+        <div class="social">
+          {% if site.facebook_url %}<a href="{{ site.facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>{% endif %}
+          {% if site.instagram_url %}<a href="{{ site.instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>{% endif %}
+          {% if site.tiktok_url %}<a href="{{ site.tiktok_url }}" target="_blank" rel="noopener" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>{% endif %}
+          {% if site.x_url %}<a href="{{ site.x_url }}" target="_blank" rel="noopener" aria-label="X"><i class="bi bi-twitter-x"></i></a>{% endif %}
+          {% if site.youtube_url %}<a href="{{ site.youtube_url }}" target="_blank" rel="noopener" aria-label="YouTube"><i class="bi bi-youtube"></i></a>{% endif %}
+        </div>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h5>Explore</h5>
+        <ul class="list-unstyled footer-links">
+          <li><a href="{% url 'core:about' %}">About Us</a></li>
+          <li><a href="{% url 'products:list' %}">Products</a></li>
+          <li><a href="{% url 'appointments:book' %}">Book Appointment</a></li>
+          <li><a href="{% url 'core:contact' %}">Contact Us</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h5>Help</h5>
+        <ul class="list-unstyled footer-links">
+          <li><a href="{% url 'orders:track' %}">Track an order</a></li>
+          <li><a href="{% url 'appointments:status' %}">Appointment status</a></li>
+          <li><a href="{% url 'customers:dashboard' %}">My account</a></li>
+          <li><a href="{% url 'core:disclaimer' %}">Health disclaimer</a></li>
+        </ul>
+      </div>
+      <div class="col-12 col-lg-4">
+        <h5>Visit or call</h5>
+        <ul class="list-unstyled footer-links">
+          <li><i class="bi bi-geo-alt me-2 text-gold"></i>{{ site.physical_location|default:"Clinic address coming soon" }}</li>
+          {% if site.phone_number %}<li><i class="bi bi-telephone me-2 text-gold"></i><a href="tel:{{ site.phone_number|cut:' ' }}">{{ site.phone_number }}</a></li>{% endif %}
+          {% if site.email %}<li><i class="bi bi-envelope me-2 text-gold"></i><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+          {% for line in site.opening_hours_lines %}<li><i class="bi bi-clock me-2 text-gold"></i>{{ line }}</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-disclaimer mb-2">{{ site.health_disclaimer }}</p>
+      <div class="d-flex flex-column flex-sm-row justify-content-between gap-2">
+        <span>&copy; {{ year }} {{ site.clinic_name }}. All rights reserved.</span>
+        <span>All prices in Ghana Cedis ({{ CURRENCY_SYMBOL }}).</span>
+      </div>
+    </div>
+  </div>
+</footer>

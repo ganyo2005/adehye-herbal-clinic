@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load currency %}
+{% block title %}Checkout – {{ site.clinic_name }}{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+  <div class="container">
+    <a href="{% url 'orders:cart' %}" class="btn btn-link px-0 mb-2"><i class="bi bi-arrow-left"></i> Back to cart</a>
+    <h1 class="mb-4" style="font-size:clamp(2rem,6vw,2.8rem)">Checkout</h1>
+    {% if not user.is_authenticated %}
+      <p class="text-muted-brand">Checking out as a guest. <a href="{% url 'customers:login' %}?next={% url 'orders:checkout' %}">Log in</a> to save this order to your account (optional).</p>
+    {% endif %}
+    {% for p in problems %}<div class="alert alert-warning">{{ p }}</div>{% endfor %}
+
+    <form method="post" novalidate data-once>
+      {% csrf_token %}
+      <div class="row g-4">
+        <div class="col-lg-7">
+          {% include "partials/form_errors.html" %}
+
+          <div class="panel mb-4">
+            <h2 class="h4 mb-3"><span class="text-gold">1.</span> Your details</h2>
+            <div class="row">
+              <div class="col-12">{% include "partials/field.html" with field=form.full_name %}</div>
+              <div class="col-md-6">{% include "partials/field.html" with field=form.phone %}</div>
+              <div class="col-md-6">{% include "partials/field.html" with field=form.email %}</div>
+            </div>
+          </div>
+
+          <div class="panel mb-4">
+            <h2 class="h4 mb-3"><span class="text-gold">2.</span> Delivery</h2>
+            <fieldset>
+              <legend class="visually-hidden">Delivery method</legend>
+              <div class="choice-grid cols-2 mb-3">
+                {% for radio in form.delivery_method %}
+                <label class="choice-card" for="{{ radio.id_for_label }}">
+                  {{ radio.tag }}
+                  <span><strong>{{ radio.choice_label }}</strong>
+                    <small>{% if radio.data.value == 'delivery' %}{% if delivery_fee %}{{ delivery_fee|ghs }} delivery fee{% else %}Free delivery{% endif %}{% else %}Collect from the clinic – no fee{% endif %}</small></span>
+                </label>
+                {% endfor %}
+              </div>
+              {% for error in form.delivery_method.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+            </fieldset>
+            <div id="addressFields">
+              <div class="row">
+                <div class="col-md-8">{% include "partials/field.html" with field=form.delivery_address %}</div>
+                <div class="col-md-4">{% include "partials/field.html" with field=form.city %}</div>
+              </div>
+            </div>
+            {% include "partials/field.html" with field=form.delivery_instructions %}
+          </div>
+
+          <div class="panel mb-4">
+            <h2 class="h4 mb-3"><span class="text-gold">3.</span> Payment</h2>
+            <fieldset>
+              <legend class="visually-hidden">Payment method</legend>
+              <div class="choice-grid">
+                {% for radio in form.payment_method %}
+                <label class="choice-card" for="{{ radio.id_for_label }}">
+                  {{ radio.tag }}
+                  <span><strong>{{ radio.choice_label }}</strong>
+                    <small>
+                      {% if radio.data.value == 'pay_on_delivery' %}Pay cash or mobile money when your order arrives.
+                      {% elif radio.data.value == 'pay_at_clinic' %}Pay when you visit or collect at the clinic.
+                      {% else %}We'll agree payment details with you on WhatsApp after you order.{% endif %}
+                    </small></span>
+                </label>
+                {% endfor %}
+              </div>
+              {% for error in form.payment_method.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+            </fieldset>
+            <p class="small text-muted-brand mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>Online card and Mobile Money payments are not available yet. No payment is taken on this website.</p>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="panel sticky-summary">
+            <h2 class="h4">Your order</h2>
+            {% for item in cart %}
+            <div class="d-flex gap-3 align-items-center py-2 border-bottom">
+              <img src="{{ item.product.image.url }}" alt="" width="56" height="56" style="object-fit:cover;border-radius:10px" loading="lazy">
+              <div class="flex-grow-1 small"><div class="fw-bold">{{ item.product.name }}</div><div class="text-muted-brand">{{ item.quantity }} × {{ item.unit_price|ghs }}</div></div>
+              <strong class="small text-nowrap">{{ item.subtotal|ghs }}</strong>
+            </div>
+            {% endfor %}
+            <div class="summary-row mt-2"><span>Subtotal</span><strong>{{ subtotal|ghs }}</strong></div>
+            <div class="summary-row" id="deliveryFeeRow"><span>Delivery fee</span><span>{% if delivery_fee %}{{ delivery_fee|ghs }}{% else %}Free{% endif %}</span></div>
+            <div class="summary-row summary-total"><span>Total</span>
+              <span id="orderTotal" data-with-delivery="{{ total_with_delivery|ghs }}" data-without-delivery="{{ subtotal|ghs }}">{{ total_with_delivery|ghs }}</span></div>
+            <button type="submit" class="btn btn-brand btn-lg w-100 mt-3" {% if problems %}disabled{% endif %}><i class="bi bi-lock"></i> Place order</button>
+            <p class="small text-muted-brand mt-2 mb-0 text-center">Prices are checked again when you place your order.</p>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

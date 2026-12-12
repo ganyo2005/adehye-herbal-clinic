@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}My Orders – {{ site.clinic_name }}{% endblock %}
+{% block content %}
+<section class="section-sm">
+  <div class="container">
+    <h1 class="mb-4" style="font-size:clamp(2rem,6vw,2.6rem)">My orders</h1>
+    <div class="row g-4">
+      <div class="col-lg-3">{% include "customers/_account_nav.html" %}</div>
+      <div class="col-lg-9"><div class="panel">{% include "customers/_orders_table.html" %}</div>
+        <p class="small text-muted-brand mt-3">Orders placed as a guest can be viewed on the <a href="{% url 'orders:track' %}">Track order</a> page.</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

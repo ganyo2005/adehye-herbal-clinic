@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Create an account – {{ site.clinic_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:620px">
+    <div class="panel">
+      <h1 class="h2 text-center">Create your account</h1>
+      <p class="text-center text-muted-brand">Track your orders and appointments in one place.</p>
+      <form method="post" novalidate data-once>
+        {% csrf_token %}
+        {% include "partials/form_errors.html" %}
+        <div class="row">
+          <div class="col-sm-6">{% include "partials/field.html" with field=form.first_name %}</div>
+          <div class="col-sm-6">{% include "partials/field.html" with field=form.last_name %}</div>
+          <div class="col-sm-6">{% include "partials/field.html" with field=form.username %}</div>
+          <div class="col-sm-6">{% include "partials/field.html" with field=form.phone %}</div>
+          <div class="col-12">{% include "partials/field.html" with field=form.email %}</div>
+          <div class="col-sm-6">{% include "partials/field.html" with field=form.password1 %}</div>
+          <div class="col-sm-6">{% include "partials/field.html" with field=form.password2 %}</div>
+        </div>
+        <button type="submit" class="btn btn-brand btn-lg w-100">Create account</button>
+      </form>
+      <p class="text-center mt-3 mb-0">Already have an account? <a href="{% url 'customers:login' %}" class="fw-bold">Log in</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% load currency %}
+<div class="panel">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <div><small class="text-muted-brand d-block">Order reference</small><strong class="fs-5" style="font-family:ui-monospace,Consolas,monospace">{{ order.reference }}</strong></div>
+    <span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span>
+  </div>
+  <small class="text-muted-brand">Placed {{ order.created_at|date:"j M Y, g:i A" }}</small>
+
+  {% if order.status != 'cancelled' %}
+  <div class="progress-steps" aria-label="Order progress">
+    <div class="step {% if order.progress_step >= 0 %}done{% endif %}">Pending</div>
+    <div class="step {% if order.progress_step >= 1 %}done{% endif %}">Confirmed</div>
+    <div class="step {% if order.progress_step >= 2 %}done{% endif %}">Processing</div>
+    <div class="step {% if order.progress_step >= 3 %}done{% endif %}">Ready</div>
+    <div class="step {% if order.progress_step >= 4 %}done{% endif %}">Delivered</div>
+  </div>
+  {% else %}
+  <div class="alert alert-danger mt-3 mb-0">This order has been cancelled. Please contact the clinic if you have questions.</div>
+  {% endif %}
+
+  <h3 class="h5 mt-4">Items</h3>
+  <table class="table table-brand table-stack align-middle mb-0">
+    <thead><tr><th>Product</th><th class="text-center">Qty</th><th class="text-end">Price</th><th class="text-end">Total</th></tr></thead>
+    <tbody>
+      {% for item in order.items.all %}
+      <tr>
+        <td data-label="Product" class="fw-semibold text-start">{{ item.product_name }}</td>
+        <td data-label="Quantity" class="text-center">{{ item.quantity }}</td>
+        <td data-label="Price" class="text-end">{{ item.unit_price|ghs }}</td>
+        <td data-label="Total" class="text-end fw-bold">{{ item.line_total|ghs }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="ms-auto mt-3" style="max-width:340px">
+    <div class="summary-row"><span>Subtotal</span><span>{{ order.subtotal|ghs }}</span></div>
+    <div class="summary-row"><span>Delivery fee</span><span>{{ order.delivery_fee|ghs }}</span></div>
+    <div class="summary-row summary-total"><span>Total</span><span>{{ order.total|ghs }}</span></div>
+  </div>
+
+  <div class="row g-3 mt-2">
+    <div class="col-md-6">
+      <h3 class="h6 text-uppercase text-muted-brand mt-3">{% if order.delivery_method == 'pickup' %}Pick-up{% else %}Delivery{% endif %}</h3>
+      <p class="mb-0">{{ order.full_name }}<br>{{ order.phone }}{% if order.email %}<br>{{ order.email }}{% endif %}</p>
+      {% if order.delivery_method == 'delivery' %}<p class="mb-0 mt-2">{{ order.delivery_address }}<br>{{ order.city }}</p>
+      {% else %}<p class="mb-0 mt-2">Collect at: {{ site.physical_location|default:"the clinic" }}</p>{% endif %}
+      {% if order.delivery_instructions %}<p class="small text-muted-brand mt-2 mb-0">Note: {{ order.delivery_instructions }}</p>{% endif %}
+    </div>
+    <div class="col-md-6">
+      <h3 class="h6 text-uppercase text-muted-brand mt-3">Payment</h3>
+      <p class="mb-1">{{ order.get_payment_method_display }}</p>
+      <span class="status-pill {% if order.payment_status == 'paid' %}status-confirmed{% else %}status-pending{% endif %}">{{ order.get_payment_status_display }}</span>
+    </div>
+  </div>
+</div>

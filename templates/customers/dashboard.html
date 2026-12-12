@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load currency %}
+{% block title %}My Account – {{ site.clinic_name }}{% endblock %}
+{% block content %}
+<section class="section-sm">
+  <div class="container">
+    <h1 class="mb-4" style="font-size:clamp(2rem,6vw,2.6rem)">Hello, {{ user.first_name|default:user.username }}</h1>
+    <div class="row g-4">
+      <div class="col-lg-3">{% include "customers/_account_nav.html" %}</div>
+      <div class="col-lg-9">
+        <div class="row g-3 mb-4">
+          <div class="col-6"><div class="stat-card"><div class="num">{{ user.orders.count }}</div><small class="text-muted-brand">Orders</small></div></div>
+          <div class="col-6"><div class="stat-card"><div class="num">{{ user.appointments.count }}</div><small class="text-muted-brand">Appointments</small></div></div>
+        </div>
+
+        <div class="panel mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h4 mb-0">Recent orders</h2><a href="{% url 'customers:orders' %}" class="small fw-bold">View all</a></div>
+          {% include "customers/_orders_table.html" %}
+        </div>
+
+        <div class="panel">
+          <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h4 mb-0">Recent appointments</h2><a href="{% url 'customers:appointments' %}" class="small fw-bold">View all</a></div>
+          {% include "customers/_appointments_table.html" %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

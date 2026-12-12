@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Contact Us – {{ site.clinic_name }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li><li class="breadcrumb-item active">Contact Us</li></ol></nav>
+    <h1>Contact Us</h1>
+    <p>We'd love to hear from you. Call, chat on WhatsApp, or send us a message.</p>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="panel">
+          <h2 class="h3 mb-2">Clinic details</h2>
+          {% if not site.phone_number and not site.email and not site.physical_location %}
+            <div class="placeholder-note my-3"><i class="bi bi-pencil-square me-1"></i>Contact details have not been added yet. The clinic can add them in <em>Admin → Website settings</em>.</div>
+          {% endif %}
+          <div class="contact-item"><span class="ico"><i class="bi bi-telephone"></i></span><div><small>Phone</small>{% if site.phone_number %}<a href="tel:{{ site.phone_number|cut:' ' }}">{{ site.phone_number }}</a>{% else %}<span>To be added</span>{% endif %}</div></div>
+          <div class="contact-item"><span class="ico"><i class="bi bi-whatsapp"></i></span><div><small>WhatsApp</small>{% if site.whatsapp_digits %}<a href="https://wa.me/{{ site.whatsapp_digits }}" target="_blank" rel="noopener">{{ site.whatsapp_number }}</a>{% else %}<span>To be added</span>{% endif %}</div></div>
+          <div class="contact-item"><span class="ico"><i class="bi bi-envelope"></i></span><div><small>Email</small>{% if site.email %}<a href="mailto:{{ site.email }}">{{ site.email }}</a>{% else %}<span>To be added</span>{% endif %}</div></div>
+          <div class="contact-item"><span class="ico"><i class="bi bi-geo-alt"></i></span><div><small>Location</small><span>{{ site.physical_location|default:"To be added" }}</span></div></div>
+          <div class="contact-item"><span class="ico"><i class="bi bi-clock"></i></span><div><small>Opening hours</small>{% for line in site.opening_hours_lines %}<span class="d-block">{{ line }}</span>{% empty %}<span>To be added</span>{% endfor %}</div></div>
+          {% if site.whatsapp_digits %}
+          <a href="https://wa.me/{{ site.whatsapp_digits }}?text={{ 'Hello Adehye Herbal Clinic, I have a question.'|urlencode }}" target="_blank" rel="noopener" class="btn btn-whatsapp w-100 mt-3"><i class="bi bi-whatsapp"></i> Chat with us on WhatsApp</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="panel">
+          <h2 class="h3">Send us a message</h2>
+          <p class="text-muted-brand">Please don't include sensitive medical details here – book a consultation instead.</p>
+          <form method="post" novalidate data-once>
+            {% csrf_token %}
+            {% include "partials/form_errors.html" %}
+            <div style="position:absolute;left:-9999px" aria-hidden="true">{{ form.website }}</div>
+            <div class="row">
+              <div class="col-12">{% include "partials/field.html" with field=form.name %}</div>
+              <div class="col-md-6">{% include "partials/field.html" with field=form.phone %}</div>
+              <div class="col-md-6">{% include "partials/field.html" with field=form.email %}</div>
+              <div class="col-12">{% include "partials/field.html" with field=form.subject %}</div>
+              <div class="col-12">{% include "partials/field.html" with field=form.message %}</div>
+            </div>
+            {% if form.captcha %}
+            <div class="mb-3">
+              {{ form.captcha }}
+              {% for error in form.captcha.errors %}<div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ error }}</div>{% endfor %}
+            </div>
+            {% endif %}
+            <button type="submit" class="btn btn-brand btn-lg w-100 w-sm-auto"><i class="bi bi-send"></i> Send message</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <h2 class="h3 mb-3">Find us</h2>
+      {% if site.google_maps_embed_url %}
+        <div class="map-embed"><iframe src="{{ site.google_maps_embed_url }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map showing {{ site.clinic_name }}" allowfullscreen></iframe></div>
+      {% elif site.physical_location %}
+        <a class="btn btn-outline-brand" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query={{ site.physical_location|urlencode }}"><i class="bi bi-map"></i> Open in Google Maps</a>
+      {% else %}
+        <div class="placeholder-note"><i class="bi bi-map me-1"></i>A Google Map will appear here once the clinic adds its map link in Website settings.</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{% if form.captcha %}<script src="https://www.google.com/recaptcha/api.js" async defer></script>{% endif %}
+{% endblock %}

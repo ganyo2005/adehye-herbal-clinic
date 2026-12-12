@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Log in – {{ site.clinic_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:480px">
+    <div class="panel">
+      <h1 class="h2 text-center">Welcome back</h1>
+      <p class="text-center text-muted-brand">Log in to see your orders and appointments.</p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "partials/form_errors.html" %}
+        {% include "partials/field.html" with field=form.username %}
+        {% include "partials/field.html" with field=form.password %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="btn btn-brand btn-lg w-100">Log in</button>
+      </form>
+      <hr>
+      <p class="text-center mb-1">New here? <a href="{% url 'customers:signup' %}" class="fw-bold">Create an account</a></p>
+      <p class="text-center small text-muted-brand mb-0">An account is optional – you can shop and book appointments as a guest.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

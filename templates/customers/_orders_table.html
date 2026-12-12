@@ -1,0 +1,20 @@
+{% load currency %}
+{% if orders %}
+<table class="table table-brand table-stack align-middle mb-0">
+  <thead><tr><th>Reference</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    {% for order in orders %}
+    <tr>
+      <td data-label="Reference" class="fw-bold">{{ order.reference }}</td>
+      <td data-label="Date">{{ order.created_at|date:"j M Y" }}</td>
+      <td data-label="Items">{{ order.item_count }}</td>
+      <td data-label="Total" class="fw-bold">{{ order.total|ghs }}</td>
+      <td data-label="Status"><span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+      <td><a href="{% url 'customers:order_detail' order.reference %}" class="btn btn-sm btn-outline-brand">View</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="text-muted-brand mb-0">No orders yet. <a href="{% url 'products:list' %}">Start shopping</a>.</p>
+{% endif %}

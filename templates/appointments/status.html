@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Appointment Status – {{ site.clinic_name }}{% endblock %}
+
+{% block content %}
+<header class="page-header"><div class="container"><h1>Check appointment status</h1><p>Enter your appointment reference and the phone number you used when booking.</p></div></header>
+<section class="section-sm">
+  <div class="container" style="max-width:820px">
+    <div class="panel mb-4">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "partials/form_errors.html" %}
+        <div class="row align-items-end">
+          <div class="col-md-5">{% include "partials/field.html" with field=form.reference %}</div>
+          <div class="col-md-5">{% include "partials/field.html" with field=form.phone %}</div>
+          <div class="col-md-2 mb-3 d-grid"><button class="btn btn-brand" type="submit">Check</button></div>
+        </div>
+      </form>
+    </div>
+    {% if appointment %}{% include "appointments/_appointment_detail.html" %}{% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{# Public view of an appointment. Never show admin_notes here. #}
+<div class="panel">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div><small class="text-muted-brand d-block">Appointment reference</small><strong class="fs-5" style="font-family:ui-monospace,Consolas,monospace">{{ appointment.reference }}</strong></div>
+    <span class="status-pill status-{{ appointment.status }}">{{ appointment.get_status_display }}</span>
+  </div>
+  <div class="row g-3">
+    <div class="col-sm-6"><small class="text-muted-brand d-block">Date</small><strong>{{ appointment.appointment_date|date:"l, j F Y" }}</strong></div>
+    <div class="col-sm-6"><small class="text-muted-brand d-block">Time</small><strong>{{ appointment.time_slot.label }}</strong></div>
+    <div class="col-sm-6"><small class="text-muted-brand d-block">Patient</small><strong>{{ appointment.full_name }}</strong></div>
+    <div class="col-sm-6"><small class="text-muted-brand d-block">Phone</small><strong>{{ appointment.phone }}</strong></div>
+  </div>
+  <p class="mt-3 mb-0 small">
+    {% if appointment.status == 'pending' %}<i class="bi bi-hourglass-split me-1"></i>Your request is waiting for the clinic to confirm it.
+    {% elif appointment.status == 'approved' %}<i class="bi bi-check-circle me-1 text-success"></i>Your appointment is confirmed. Please arrive a few minutes early.
+    {% elif appointment.status == 'rescheduled' %}<i class="bi bi-arrow-repeat me-1"></i>Your appointment has been moved to the date and time shown above.
+    {% elif appointment.status == 'completed' %}<i class="bi bi-check2-all me-1"></i>This consultation has been completed. Thank you for visiting.
+    {% elif appointment.status == 'cancelled' %}<i class="bi bi-x-circle me-1"></i>This appointment was cancelled.
+    {% elif appointment.status == 'rejected' %}<i class="bi bi-x-circle me-1"></i>The clinic could not accept this request. Please book another time or contact us.{% endif %}
+  </p>
+  {% if appointment.message_to_patient %}<div class="alert alert-info mt-3 mb-0"><strong>Message from the clinic:</strong> {{ appointment.message_to_patient }}</div>{% endif %}
+</div>

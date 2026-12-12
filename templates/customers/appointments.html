@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}My Appointments – {{ site.clinic_name }}{% endblock %}
+{% block content %}
+<section class="section-sm">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <h1 class="mb-0" style="font-size:clamp(2rem,6vw,2.6rem)">My appointments</h1>
+      <a href="{% url 'appointments:book' %}" class="btn btn-brand"><i class="bi bi-calendar2-plus"></i> New appointment</a>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-3">{% include "customers/_account_nav.html" %}</div>
+      <div class="col-lg-9"><div class="panel">{% include "customers/_appointments_table.html" %}</div></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

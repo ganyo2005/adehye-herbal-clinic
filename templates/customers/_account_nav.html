@@ -1,0 +1,8 @@
+{% with url_name=request.resolver_match.url_name %}
+<div class="list-group account-nav mb-4">
+  <a href="{% url 'customers:dashboard' %}" class="list-group-item list-group-item-action {% if url_name == 'dashboard' %}active{% endif %}"><i class="bi bi-grid"></i> Overview</a>
+  <a href="{% url 'customers:orders' %}" class="list-group-item list-group-item-action {% if url_name == 'orders' or url_name == 'order_detail' %}active{% endif %}"><i class="bi bi-receipt"></i> My orders</a>
+  <a href="{% url 'customers:appointments' %}" class="list-group-item list-group-item-action {% if url_name == 'appointments' %}active{% endif %}"><i class="bi bi-calendar-check"></i> My appointments</a>
+  <a href="{% url 'customers:profile' %}" class="list-group-item list-group-item-action {% if url_name == 'profile' or url_name == 'password_change' %}active{% endif %}"><i class="bi bi-person"></i> Profile</a>
+</div>
+{% endwith %}

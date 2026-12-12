@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{% if active_category %}{{ active_category.name }}{% else %}Herbal Products{% endif %} – {{ site.clinic_name }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li><li class="breadcrumb-item {% if not active_category %}active{% endif %}">{% if active_category %}<a href="{% url 'products:list' %}">Products</a>{% else %}Products{% endif %}</li>{% if active_category %}<li class="breadcrumb-item active">{{ active_category.name }}</li>{% endif %}</ol></nav>
+    <h1>{% if active_category %}{{ active_category.name }}{% else %}Our Herbal Products{% endif %}</h1>
+    <p>{% if active_category.description %}{{ active_category.description }}{% else %}Herbal creams and wellness products, prepared with care.{% endif %}</p>
+  </div>
+</header>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="filter-bar mb-4">
+      <form method="get" class="row g-2 align-items-center" role="search">
+        {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+        <div class="col-12 col-md-6">
+          <label for="q" class="visually-hidden">Search products</label>
+          <div class="input-group">
+            <span class="input-group-text bg-white border-end-0" style="border-radius:12px 0 0 12px;border:1.5px solid var(--line)"><i class="bi bi-search"></i></span>
+            <input type="search" id="q" name="q" value="{{ query }}" class="form-control border-start-0" placeholder="Search products by name" enterkeyhint="search">
+          </div>
+        </div>
+        <div class="col-7 col-md-3">
+          <label for="sort" class="visually-hidden">Sort by</label>
+          <select id="sort" name="sort" class="form-select" onchange="this.form.submit()">
+            {% for key, label in sort_options.items %}<option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-5 col-md-3 d-grid">
+          <button class="btn btn-brand" type="submit">Search</button>
+        </div>
+        <div class="col-12">
+          <div class="form-check mt-1">
+            <input class="form-check-input" type="checkbox" name="in_stock" value="1" id="inStock" {% if in_stock_only %}checked{% endif %} onchange="this.form.submit()">
+            <label class="form-check-label" for="inStock">Show only products in stock</label>
+          </div>
+        </div>
+      </form>
+      {% if categories %}
+      <div class="cat-pills mt-3" role="navigation" aria-label="Product categories">
+        <a href="{% url 'products:list' %}{% if query %}?q={{ query|urlencode }}{% endif %}" class="cat-pill {% if not active_category %}active{% endif %}">All products</a>
+        {% for c in categories %}
+          <a href="?category={{ c.slug }}{% if query %}&q={{ query|urlencode }}{% endif %}" class="cat-pill {% if active_category == c %}active{% endif %}">{{ c.name }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <p class="text-muted-brand mb-0">{{ page_obj.paginator.count }} product{{ page_obj.paginator.count|pluralize }}{% if query %} matching “{{ query }}”{% endif %}</p>
+      {% if query or active_category or in_stock_only %}<a href="{% url 'products:list' %}" class="small fw-semibold">Clear filters</a>{% endif %}
+    </div>
+
+    {% if products %}
+      <div class="row product-grid row-cols-2 row-cols-md-3 row-cols-xl-4">
+        {% for product in products %}<div class="col">{% include "partials/product_card.html" %}</div>{% endfor %}
+      </div>
+
+      {% if page_obj.has_other_pages %}
+      <nav class="mt-5" aria-label="Product pages">
+        <ul class="pagination justify-content-center flex-wrap">
+          {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}" aria-label="Previous"><i class="bi bi-chevron-left"></i></a></li>{% endif %}
+          {% for n in page_obj.paginator.page_range %}
+            {% if n == page_obj.number %}<li class="page-item active"><span class="page-link">{{ n }}</span></li>
+            {% elif n > page_obj.number|add:'-3' and n < page_obj.number|add:'3' %}<li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ n }}">{{ n }}</a></li>{% endif %}
+          {% endfor %}
+          {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}" aria-label="Next"><i class="bi bi-chevron-right"></i></a></li>{% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty-state panel">
+        <div class="ico"><i class="bi bi-search"></i></div>
+        <h3>No products found</h3>
+        <p class="text-muted-brand">Try a different search or browse all products.</p>
+        <a href="{% url 'products:list' %}" class="btn btn-brand">View all products</a>
+      </div>
+    {% endif %}
+
+    <div class="disclaimer-box mt-5"><i class="bi bi-info-circle me-1"></i>{{ site.health_disclaimer }}</div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Book an Appointment – {{ site.clinic_name }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li><li class="breadcrumb-item active">Book Appointment</li></ol></nav>
+    <h1>Book a consultation</h1>
+    <p>Request an appointment with our doctor. We'll confirm it with you by phone.</p>
+  </div>
+</header>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <form method="post" id="bookingForm" data-slots-url="{% url 'appointments:slots' %}" novalidate data-once>
+          {% csrf_token %}
+          {% include "partials/form_errors.html" %}
+
+          <div class="panel mb-4">
+            <h2 class="h4 mb-3"><span class="text-gold">1.</span> Choose a date &amp; time</h2>
+            {% if open_dates %}
+              <p class="small fw-bold mb-2">Next available days</p>
+              <div class="date-chips" role="list">
+                {% for d in open_dates %}
+                <button type="button" class="date-chip" data-date="{{ d|date:'Y-m-d' }}" role="listitem" aria-label="{{ d|date:'l j F' }}">
+                  <small>{{ d|date:"D" }}</small><span class="day">{{ d|date:"j" }}</span><small>{{ d|date:"M" }}</small>
+                </button>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="placeholder-note mb-3">No consultation days are open at the moment. Please contact the clinic{% if site.whatsapp_digits %} on <a href="https://wa.me/{{ site.whatsapp_digits }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}.</div>
+            {% endif %}
+
+            <div class="row">
+              <div class="col-md-6">{% include "partials/field.html" with field=form.appointment_date %}</div>
+            </div>
+
+            <p class="form-label mb-2">Preferred time <span class="text-danger" aria-hidden="true">*</span></p>
+            <div id="slotGrid" class="slot-grid mb-2" aria-live="polite"></div>
+            <p id="slotMessage" class="small text-muted-brand mb-2" aria-live="polite"></p>
+            <div class="slot-select-wrap">{% include "partials/field.html" with field=form.time_slot %}</div>
+          </div>
+
+          <div class="panel mb-4">
+            <h2 class="h4 mb-3"><span class="text-gold">2.</span> Your details</h2>
+            <div class="row">
+              <div class="col-12">{% include "partials/field.html" with field=form.full_name %}</div>
+              <div class="col-md-6">{% include "partials/field.html" with field=form.phone %}</div>
+              <div class="col-md-6">{% include "partials/field.html" with field=form.email %}</div>
+              <div class="col-6">{% include "partials/field.html" with field=form.age %}</div>
+              <div class="col-6">{% include "partials/field.html" with field=form.gender %}</div>
+            </div>
+          </div>
+
+          <div class="panel mb-4">
+            <h2 class="h4 mb-3"><span class="text-gold">3.</span> About your visit</h2>
+            {% include "partials/field.html" with field=form.reason %}
+            {% include "partials/field.html" with field=form.additional_info %}
+            {% include "partials/field.html" with field=form.agree %}
+            <button type="submit" class="btn btn-brand btn-lg w-100"><i class="bi bi-calendar2-check"></i> Request appointment</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="panel sticky-summary">
+          <h2 class="h5">How it works</h2>
+          <ol class="ps-3 small mb-4">
+            <li class="mb-2">Choose a date and time that suits you.</li>
+            <li class="mb-2">Submit your request – you'll get an appointment reference.</li>
+            <li class="mb-2">The clinic reviews and approves your appointment.</li>
+            <li>Check your status any time with your reference and phone number.</li>
+          </ol>
+          <a href="{% url 'appointments:status' %}" class="btn btn-outline-brand w-100 mb-3"><i class="bi bi-search"></i> Check appointment status</a>
+          <div class="disclaimer-box"><i class="bi bi-shield-lock me-1"></i>Your details are kept private and only seen by clinic staff.<br><br><strong>Emergency?</strong> Please go to the nearest hospital.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

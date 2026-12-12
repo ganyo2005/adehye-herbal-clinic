@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <!-- Decorative botanical line art for the hero section -->
+  <g stroke="#c9a54c" stroke-width="2" stroke-linecap="round" opacity=".9">
+    <path d="M300 590 C300 430 290 300 250 160"/>
+    <path d="M296 470 C230 450 180 400 160 330 C230 340 280 390 296 470Z" fill="#8da58a" fill-opacity=".25"/>
+    <path d="M300 420 C370 400 420 350 440 280 C370 290 320 340 300 420Z" fill="#8da58a" fill-opacity=".25"/>
+    <path d="M285 330 C220 300 190 240 190 180 C250 200 285 260 285 330Z" fill="#8da58a" fill-opacity=".2"/>
+    <path d="M292 290 C350 260 380 200 375 140 C320 165 292 225 292 290Z" fill="#8da58a" fill-opacity=".2"/>
+    <path d="M262 200 C230 150 235 95 260 50 C285 95 285 150 262 200Z" fill="#8da58a" fill-opacity=".18"/>
+    <path d="M160 330 C200 360 250 410 296 470" opacity=".6"/>
+    <path d="M440 280 C400 320 350 370 300 420" opacity=".6"/>
+  </g>
+  <g stroke="#dfe8da" stroke-width="1.5" opacity=".55">
+    <path d="M120 590 C130 500 110 440 70 380"/>
+    <path d="M118 520 C80 510 55 480 48 440 C88 448 112 478 118 520Z" fill="#dfe8da" fill-opacity=".12"/>
+    <path d="M122 470 C160 455 180 425 185 385 C145 395 125 428 122 470Z" fill="#dfe8da" fill-opacity=".12"/>
+    <path d="M480 590 C490 520 520 470 570 430"/>
+    <path d="M500 520 C540 520 570 495 585 460 C545 460 512 485 500 520Z" fill="#dfe8da" fill-opacity=".12"/>
+  </g>
+  <g fill="#c9a54c" opacity=".7">
+    <circle cx="190" cy="120" r="4"/><circle cx="420" cy="200" r="3"/><circle cx="460" cy="120" r="5"/>
+    <circle cx="120" cy="260" r="3"/><circle cx="520" cy="320" r="4"/>
+  </g>
+</svg>

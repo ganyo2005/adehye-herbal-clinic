@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}About Us – {{ site.clinic_name }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li><li class="breadcrumb-item active">About Us</li></ol></nav>
+    <h1>About {{ site.clinic_name }}</h1>
+    <p>{{ site.tagline }}</p>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6 reveal">
+        <span class="eyebrow">Our story</span>
+        <h2>Natural care rooted in tradition</h2>
+        <div class="text-muted-brand" style="white-space:pre-line">{{ site.about_text|default:site.clinic_description }}</div>
+      </div>
+      <div class="col-lg-6 reveal">
+        <div class="about-media">
+          {% if site.hero_image %}<img src="{{ site.hero_image.url }}" alt="{{ site.clinic_name }}" loading="lazy">
+          {% else %}<img src="{% static 'img/hero-botanical.svg' %}" alt="" style="padding:2rem;object-fit:contain">{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section bg-sage-wash">
+  <div class="container">
+    <div class="section-head reveal"><span class="eyebrow">What we value</span><h2>Our commitments to you</h2></div>
+    <div class="row g-3 g-md-4 row-cols-1 row-cols-md-3">
+      <div class="col reveal"><div class="feature-card"><div class="feature-icon"><i class="bi bi-flower3"></i></div><h3>Quality</h3><p>We take care in selecting ingredients and preparing every product we sell.</p></div></div>
+      <div class="col reveal"><div class="feature-card"><div class="feature-icon"><i class="bi bi-chat-square-heart"></i></div><h3>Personal attention</h3><p>Our doctor takes time to listen and give guidance suited to each person.</p></div></div>
+      <div class="col reveal"><div class="feature-card"><div class="feature-icon"><i class="bi bi-patch-check"></i></div><h3>Honesty</h3><p>We describe our products accurately and never promise cures.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="disclaimer-box reveal mb-5"><strong><i class="bi bi-info-circle me-1"></i>Health notice:</strong> {{ site.health_disclaimer }}</div>
+    <div class="cta-band reveal">
+      <div class="row align-items-center g-4 position-relative" style="z-index:1">
+        <div class="col-lg-8"><h2>Ready to begin?</h2><p class="mb-0">Browse our products or book a consultation with our doctor.</p></div>
+        <div class="col-lg-4 d-grid gap-2">
+          <a href="{% url 'products:list' %}" class="btn btn-gold btn-lg">Shop Products</a>
+          <a href="{% url 'appointments:book' %}" class="btn btn-outline-light-brand btn-lg">Book an Appointment</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

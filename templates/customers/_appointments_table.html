@@ -1,0 +1,18 @@
+{% if appointments %}
+<table class="table table-brand table-stack align-middle mb-0">
+  <thead><tr><th>Reference</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for a in appointments %}
+    <tr>
+      <td data-label="Reference" class="fw-bold">{{ a.reference }}</td>
+      <td data-label="Date">{{ a.appointment_date|date:"D j M Y" }}</td>
+      <td data-label="Time">{{ a.time_slot.label }}</td>
+      <td data-label="Status"><span class="status-pill status-{{ a.status }}">{{ a.get_status_display }}</span>
+        {% if a.message_to_patient %}<div class="small text-muted-brand mt-1">{{ a.message_to_patient }}</div>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="text-muted-brand mb-0">No appointments yet. <a href="{% url 'appointments:book' %}">Book a consultation</a>.</p>
+{% endif %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Appointment requested – {{ site.clinic_name }}{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+  <div class="container" style="max-width:760px">
+    <div class="text-center mb-4">
+      <div class="success-icon"><i class="bi bi-calendar2-check"></i></div>
+      <h1 style="font-size:clamp(1.9rem,6vw,2.6rem)">Appointment request received</h1>
+      <p class="text-muted-brand">Thank you, {{ appointment.full_name }}. The clinic will review your request and contact you on <strong>{{ appointment.phone }}</strong>.</p>
+      <div class="ref-box mx-auto" style="max-width:420px">
+        <small class="text-muted-brand d-block">Your appointment reference</small>
+        <div class="ref">{{ appointment.reference }}</div>
+      </div>
+      <p class="small text-muted-brand mt-2">Save this reference. Use it with your phone number to <a href="{% url 'appointments:status' %}">check your appointment status</a>.</p>
+    </div>
+    {% include "appointments/_appointment_detail.html" %}
+    <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center mt-4">
+      <a href="{% url 'core:home' %}" class="btn btn-outline-brand">Back to home</a>
+      <a href="{% url 'products:list' %}" class="btn btn-brand">Browse products</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

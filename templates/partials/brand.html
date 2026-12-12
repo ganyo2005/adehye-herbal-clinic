@@ -1,0 +1,14 @@
+{% load static %}
+<a class="brand navbar-brand me-0" href="{% url 'core:home' %}" aria-label="{{ site.clinic_name }} – home">
+  {% if site.logo %}
+    <img src="{{ site.logo.url }}" alt="{{ site.clinic_name }} logo" class="brand-logo-img">
+  {% else %}
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0-6-1-10-5-14 6 .5 10 5 10 10 0 1.5-.5 3-1.5 4"/><path d="M12 16c-3.5-.3-6-2.6-6.5-6 3.5.4 6 2.7 6.5 6z"/></svg>
+    </span>
+    <span class="brand-text">
+      <span class="brand-name">Adehye</span>
+      <span class="brand-sub">Herbal Clinic</span>
+    </span>
+  {% endif %}
+</a>

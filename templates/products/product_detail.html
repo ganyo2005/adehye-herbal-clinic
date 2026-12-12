@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load currency %}
+{% block title %}{{ product.name }} – {{ site.clinic_name }}{% endblock %}
+{% block meta_description %}{{ product.short_description }}{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'products:list' %}">Products</a></li>
+        <li class="breadcrumb-item"><a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a></li>
+        <li class="breadcrumb-item active text-truncate" aria-current="page">{{ product.name }}</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4 g-lg-5">
+      <div class="col-lg-6">
+        <div class="gallery-main"><img id="galleryMain" src="{{ product.image.url }}" alt="{{ product.name }}" width="800" height="800"></div>
+        {% if extra_images %}
+        <div class="gallery-thumbs" aria-label="More photos">
+          <button type="button" class="active" data-gallery-src="{{ product.image.url }}" data-gallery-alt="{{ product.name }}" aria-label="Main photo"><img src="{{ product.image.url }}" alt="" loading="lazy"></button>
+          {% for img in extra_images %}
+          <button type="button" data-gallery-src="{{ img.image.url }}" data-gallery-alt="{{ img.alt_text|default:product.name }}" aria-label="Photo {{ forloop.counter|add:1 }}"><img src="{{ img.image.url }}" alt="" loading="lazy"></button>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="col-lg-6">
+        <span class="eyebrow">{{ product.category.name }}</span>
+        <h1 class="mb-2" style="font-size:clamp(2rem,6vw,3rem)">{{ product.name }}</h1>
+        <p class="text-muted-brand fs-6">{{ product.short_description }}</p>
+
+        <div class="d-flex flex-wrap align-items-center gap-3 my-3">
+          <span class="detail-price">{{ product.price|ghs }}</span>
+          <span class="availability {% if not product.in_stock %}out{% elif product.is_low_stock %}low{% else %}in{% endif %}">
+            <i class="bi {% if product.in_stock %}bi-check-circle{% else %}bi-x-circle{% endif %}"></i>{{ product.availability_label }}
+          </span>
+        </div>
+
+        {% if product.in_stock %}
+        <form method="post" action="{% url 'orders:cart_add' product.pk %}" class="panel p-3 mb-4">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <label class="form-label" for="qty">Quantity</label>
+          <div class="d-flex flex-column flex-sm-row gap-3">
+            <div class="qty" data-qty>
+              <button type="button" data-dec aria-label="Decrease quantity"><i class="bi bi-dash"></i></button>
+              <input id="qty" type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" inputmode="numeric" aria-label="Quantity">
+              <button type="button" data-inc aria-label="Increase quantity"><i class="bi bi-plus"></i></button>
+            </div>
+            <button type="submit" class="btn btn-brand btn-lg flex-grow-1"><i class="bi bi-bag-plus"></i> Add to Cart</button>
+          </div>
+        </form>
+        {% else %}
+        <div class="panel p-3 mb-4">
+          <p class="mb-2 fw-semibold">This product is currently out of stock.</p>
+          {% if site.whatsapp_digits %}
+          <a href="https://wa.me/{{ site.whatsapp_digits }}?text={{ product.name|urlencode_text }}%20-%20when%20will%20this%20be%20back%20in%20stock%3F" target="_blank" rel="noopener" class="btn btn-whatsapp"><i class="bi bi-whatsapp"></i> Ask when it's back</a>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <h2 class="h4">Description</h2>
+        <div class="product-description mb-4">{{ product.description }}</div>
+
+        <div class="disclaimer-box"><strong>Please note:</strong> {{ site.health_disclaimer }}</div>
+      </div>
+    </div>
+
+    {% if related_products %}
+    <div class="mt-5 pt-3">
+      <h2 class="h3 mb-3">You may also like</h2>
+      <div class="row product-grid row-cols-2 row-cols-md-4">
+        {% for product in related_products %}<div class="col">{% include "partials/product_card.html" %}</div>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

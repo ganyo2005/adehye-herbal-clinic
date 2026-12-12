@@ -1,0 +1,46 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:"Adehye Herbal Clinic Admin" }}{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+<style>
+  :root, html[data-theme="light"] {
+    --primary: #1e4535;
+    --secondary: #2c5c47;
+    --accent: #c9a54c;
+    --primary-fg: #fff;
+    --header-color: #f3ecd8;
+    --header-branding-color: #c9a54c;
+    --header-bg: #12301f;
+    --header-link-color: #fff;
+    --breadcrumbs-bg: #1e4535;
+    --breadcrumbs-link-fg: #f3ecd8;
+    --link-fg: #1e4535;
+    --link-hover-color: #a8862f;
+    --link-selected-fg: #12301f;
+    --button-bg: #1e4535;
+    --button-hover-bg: #12301f;
+    --default-button-bg: #c9a54c;
+    --default-button-hover-bg: #a8862f;
+    --selected-row: #eef3ea;
+  }
+  #branding h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 700; }
+  /* Larger touch targets for phone use */
+  @media (max-width: 767px) {
+    .button, input[type=submit], input[type=button], .submit-row input, a.button { min-height: 44px; }
+    #changelist-filter { font-size: 15px; }
+  }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">🌿 {{ site_header|default:"Adehye Herbal Clinic" }}</a></div>
+{% endblock %}
+
+{% block userlinks %}
+<a href="/" target="_blank">View website</a> /
+{{ block.super }}
+{% endblock %}

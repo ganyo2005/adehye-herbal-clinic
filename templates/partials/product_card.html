@@ -1,0 +1,27 @@
+{% load currency %}
+<article class="product-card">
+  <a href="{{ product.get_absolute_url }}" class="media" aria-label="View {{ product.name }}">
+    <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" decoding="async" width="600" height="600">
+    {% if not product.in_stock %}<span class="badge-stock badge-out">Out of stock</span>
+    {% elif product.is_low_stock %}<span class="badge-stock badge-low">Only {{ product.stock }} left</span>{% endif %}
+  </a>
+  <div class="body">
+    <span class="cat">{{ product.category.name }}</span>
+    <h3 class="title"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+    <p class="desc">{{ product.short_description }}</p>
+    <div class="price mb-2">{{ product.price|ghs }}</div>
+    <div class="actions">
+      <a href="{{ product.get_absolute_url }}" class="btn btn-outline-brand btn-sm">View details</a>
+      {% if product.in_stock %}
+      <form method="post" action="{% url 'orders:cart_add' product.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="quantity" value="1">
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="btn btn-brand btn-sm w-100"><i class="bi bi-bag-plus"></i> Add to cart</button>
+      </form>
+      {% else %}
+      <button type="button" class="btn btn-sm btn-outline-secondary w-100" disabled>Out of stock</button>
+      {% endif %}
+    </div>
+  </div>
+</article>
