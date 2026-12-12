@@ -1,0 +1,49 @@
+# Uploads the site to cPanel over FTP on every push to master.
+# Needs three repository secrets (GitHub > Settings > Secrets and variables > Actions):
+#   FTP_SERVER    e.g. ftp.snnapchat.org
+#   FTP_USERNAME  the FTP account, e.g. deploy@snnapchat.org
+#   FTP_PASSWORD  that account's password
+# The FTP account's directory must be the Python app's root folder.
+name: Deploy to cPanel
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch: # also lets you run it by hand from the Actions tab
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # A changed tmp/restart.txt tells cPanel's Python app (Passenger) to restart
+      # and load the new code.
+      - name: Mark app for restart
+        run: mkdir -p tmp && date -u > tmp/restart.txt
+
+      - name: Upload over FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          server-dir: ./
+          # Never upload or delete these on the server: they hold live data and settings.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            .env
+            db.sqlite3
+            media/**
+            staticfiles/**
+            **/__pycache__/**
+            venv/**
+            .venv/**
+            stderr.log

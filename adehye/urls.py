@@ -1,7 +1,7 @@
 from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
+from django.views.static import serve
 
 admin.site.site_header = "Adehye Herbal Clinic – Management"
 admin.site.site_title = "Adehye Herbal Clinic Admin"
@@ -16,6 +16,10 @@ urlpatterns = [
     path("", include("core.urls")),
 ]
 
-# Serve uploaded product images while developing.
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Serve uploaded product images. cPanel's Python apps don't serve /media/
+# themselves; set DJANGO_SERVE_MEDIA=False if your web server does it instead.
+if settings.SERVE_MEDIA:
+    media_prefix = settings.MEDIA_URL.lstrip("/")
+    urlpatterns += [
+        re_path(rf"^{media_prefix}(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
+    ]

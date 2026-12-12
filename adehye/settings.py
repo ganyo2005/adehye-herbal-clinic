@@ -53,6 +53,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Serves /static/ files itself, since cPanel's Python apps don't.
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -124,9 +126,13 @@ CURRENCY_SYMBOL = "GH₵"
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"  # filled by `collectstatic` on deployment
+# Let WhiteNoise serve files straight from the app folders, so the site works
+# even when `collectstatic` hasn't been run (e.g. on hosting without a terminal).
+WHITENOISE_USE_FINDERS = True
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+SERVE_MEDIA = env_bool("DJANGO_SERVE_MEDIA", True)  # see adehye/urls.py
 
 # Uploaded images larger than this are rejected (bytes).
 MAX_UPLOAD_IMAGE_SIZE = 5 * 1024 * 1024
